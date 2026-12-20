@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>測線</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #111418; color: #eef1f4; font: 17px/1.6 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { margin: 6px 0; }
+  .hint { color: #9aa4ae; font-size: 15px; }
+  label { display: block; text-align: center; padding: 14px; border-radius: 12px; margin-top: 12px; background: #262c34; cursor: pointer; }
+  label.main { background: #2f6bff; font-weight: 600; font-size: 19px; }
+  input { display: none; }
+  .card { border-radius: 14px; padding: 16px; margin-top: 16px; background: #1b2027; border-left: 6px solid #8892a0; }
+  .card.good { border-color: #33c46a; } .card.warn { border-color: #f0b429; } .card.bad { border-color: #ef5350; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 12px 0 0; }
+  dt { color: #9aa4ae; } dd { margin: 0; text-align: right; }
+  canvas { width: 100%; border-radius: 10px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>測線</h1>
+  <p class="hint">線兩頭插上測試板，燈亮後正對著整塊板子拍一張。照片只在這支手機上處理，不會上傳。</p>
+  <label class="main">拍照<input id="shoot" type="file" accept="image/*" capture="environment"></label>
+  <label>從相簿選<input id="pick" type="file" accept="image/*"></label>
+  <p id="status" role="status">載入影像元件中…（約 10MB）</p>
+  <section id="result" hidden>
+    <div id="card" class="card">
+      <h2 id="title"></h2>
+      <p id="text"></p>
+      <dl id="rows"></dl>
+    </div>
+    <p id="unsure" class="hint" hidden>黃框的燈看不太清楚，對一下實物。</p>
+    <canvas id="board"></canvas>
+    <p class="hint">綠框是判定有亮的燈。認錯的話直接點那顆燈，結論會跟著改。能吃幾瓦、實際速度，燈號看不出來。</p>
+  </section>
+</main>
+<script src="verdict.js?v=1"></script>
+<script src="detect.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
