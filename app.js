@@ -29,14 +29,30 @@ async function handle(file) {
       unsure: new Set(Object.keys(r.scores).filter(n => r.scores[n] >= UNSURE && r.scores[n] < LIT))
     };
     $('status').textContent = '';
+    state.rec = {
+      id: Date.now(), note: '',
+      photo: Hist.jpeg(toCanvas(img, 1600), 1600, 0.85),   // 原照片，之後重跑判讀用
+      board: Hist.jpeg(state.board, 1200, 0.85),
+      auto: [...state.lit].sort(), unsure: [...state.unsure].sort()
+    };
+    $('note').value = '';
     render();
   } catch (e) {
     $('status').textContent = '判讀失敗：' + e.message;
   } finally { URL.revokeObjectURL(url); }
 }
 
+async function save(v) {
+  const r = state.rec, now = [...state.lit].sort();
+  r.final = now; r.edited = r.auto.join() !== now.join();
+  r.level = v.level; r.title = v.title; r.note = $('note').value;
+  r.ua = navigator.userAgent;
+  try { await Hist.put(r); showHistory(); } catch (e) { $('status').textContent = '紀錄存不進去：' + e.message; }
+}
+
 function render() {
   const v = judge(state.lit);
+  save(v);
   $('result').hidden = false;
   $('card').className = 'card ' + v.level;
   $('title').textContent = v.title;
@@ -73,3 +89,25 @@ $('board').addEventListener('click', e => {
 
 for (const id of ['shoot', 'pick'])
   $(id).addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
+
+$('note').addEventListener('change', () => state && save(judge(state.lit)));
+
+const fmt = id => new Date(id).toLocaleString('zh-TW', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+async function showHistory() {
+  const all = await Hist.all();
+  $('histTitle').textContent = `紀錄（${all.length} 筆）`;
+  $('hist').replaceChildren(...all.map(r => {
+    const li = document.createElement('li'), im = document.createElement('img'), t = document.createElement('div'), b = document.createElement('button');
+    im.src = r.board; li.className = r.level;
+    t.textContent = `${fmt(r.id)}　${r.title}${r.edited ? '（手動改過）' : ''}${r.note ? '　' + r.note : ''}`;
+    b.textContent = '刪'; b.onclick = async () => { await Hist.del(r.id); showHistory(); };
+    li.append(im, t, b); return li;
+  }));
+}
+$('export').addEventListener('click', async () => {
+  const blob = new Blob([JSON.stringify(await Hist.all())], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'cablecheck-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+showHistory();

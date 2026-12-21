@@ -20,6 +20,12 @@
   .card h2 { margin: 0 0 4px; font-size: 20px; }
   dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 12px 0 0; }
   dt { color: #9aa4ae; } dd { margin: 0; text-align: right; }
+  input.txt { display: block; width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px; border-radius: 10px; border: 1px solid #39414b; background: #1b2027; color: inherit; font: inherit; }
+  #hist { list-style: none; padding: 0; margin: 8px 0; }
+  #hist li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #262c34; border-left: 4px solid #8892a0; padding-left: 8px; font-size: 14px; }
+  #hist li.good { border-left-color: #33c46a; } #hist li.warn { border-left-color: #f0b429; } #hist li.bad { border-left-color: #ef5350; }
+  #hist img { width: 64px; border-radius: 6px; } #hist div { flex: 1; }
+  button { background: #262c34; color: inherit; border: 0; border-radius: 8px; padding: 8px 12px; font: inherit; }
   canvas { width: 100%; border-radius: 10px; margin-top: 12px; }
 </style>
 </head>
@@ -37,12 +43,20 @@
       <dl id="rows"></dl>
     </div>
     <p id="unsure" class="hint" hidden>黃框的燈看不太清楚，對一下實物。</p>
+    <input id="note" class="txt" placeholder="備註（例：白色 1 米 C to C、客廳那條網路線）">
     <canvas id="board"></canvas>
     <p class="hint">綠框是判定有亮的燈。認錯的話直接點那顆燈，結論會跟著改。能吃幾瓦、實際速度，燈號看不出來。</p>
+  </section>
+  <section>
+    <h2 id="histTitle" style="font-size:18px;margin-top:28px">紀錄</h2>
+    <p class="hint">每次判讀自動存在這台裝置，不會上傳。換手機或清除瀏覽資料就會消失，要留請按匯出。</p>
+    <ul id="hist"></ul>
+    <button id="export">匯出紀錄</button>
   </section>
 </main>
 <script src="verdict.js?v=1"></script>
 <script src="detect.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="history.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
