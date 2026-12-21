@@ -32,8 +32,8 @@ async function initDetector() {
   if (c.then) delete c.then;   // OpenCV.js 的模組本身是 thenable
   cv_ = c;
   orb = new cv_.ORB(6000);
-  layout = await (await fetch('layout.json?v=3')).json();
-  const f = features(toCanvas(await loadImage('template.jpg?v=3'), 4000));
+  layout = await (await fetch('layout.json?v=4')).json();
+  const f = features(toCanvas(await loadImage('template.jpg?v=4'), 4000));
   tplKp = f.kp; tplDes = f.des; f.rgba.delete();
 }
 

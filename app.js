@@ -45,18 +45,20 @@ async function handle(file) {
 async function save(v) {
   const r = state.rec, now = [...state.lit].sort();
   r.final = now; r.edited = r.auto.join() !== now.join();
-  r.level = v.level; r.title = v.title; r.note = $('note').value;
+  r.level = v.level; r.grade = v.grade; r.title = v.grade + '｜' + v.title; r.note = $('note').value;
   r.ua = navigator.userAgent; r.rev = (r.rev || 0) + 1;
   try { await Hist.put(r); showHistory(); Sync.soon(); } catch (e) { $('status').textContent = '紀錄存不進去：' + e.message; }
 }
 
 function render() {
-  const v = judge(state.lit);
+  const v = judge(state.lit, state.unsure);
   save(v);
   $('result').hidden = false;
-  $('card').className = 'card ' + v.level;
+  $('card').className = 'card g' + v.grade.replace('+', 'p').replace('?', 'Q');
+  $('grade').textContent = v.grade;
+  $('tag').textContent = v.tag;
   $('title').textContent = v.title;
-  $('text').textContent = v.text;
+  $('bullets').replaceChildren(...v.bullets.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
   $('rows').replaceChildren(...v.rows.flatMap(([k, val]) => {
     const a = document.createElement('dt'), b = document.createElement('dd');
     a.textContent = k; b.textContent = val; return [a, b];
@@ -90,7 +92,7 @@ $('board').addEventListener('click', e => {
 for (const id of ['shoot', 'pick'])
   $(id).addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
 
-$('note').addEventListener('change', () => state && save(judge(state.lit)));
+$('note').addEventListener('change', () => state && save(judge(state.lit, state.unsure)));
 
 const fmt = id => new Date(id).toLocaleString('zh-TW', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 async function showHistory() {
