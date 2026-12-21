@@ -46,8 +46,8 @@ async function save(v) {
   const r = state.rec, now = [...state.lit].sort();
   r.final = now; r.edited = r.auto.join() !== now.join();
   r.level = v.level; r.title = v.title; r.note = $('note').value;
-  r.ua = navigator.userAgent;
-  try { await Hist.put(r); showHistory(); } catch (e) { $('status').textContent = '紀錄存不進去：' + e.message; }
+  r.ua = navigator.userAgent; r.rev = (r.rev || 0) + 1;
+  try { await Hist.put(r); showHistory(); Sync.soon(); } catch (e) { $('status').textContent = '紀錄存不進去：' + e.message; }
 }
 
 function render() {
@@ -111,3 +111,4 @@ $('export').addEventListener('click', async () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 showHistory();
+Sync.run();

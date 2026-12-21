@@ -1,13 +1,29 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
+<script>
+// 版本自我檢查：主畫面捷徑會留著舊的 index.html，這段要內嵌、不能放進會被快取的 js
+var APP_V = 3;
+(function () {
+  function check() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.v > APP_V && sessionStorage.getItem('jumped') !== String(j.v)) {
+        sessionStorage.setItem('jumped', String(j.v));
+        location.replace(location.pathname + '?v=' + j.v);
+      }
+    }).catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>測線</title>
 <meta name="apple-mobile-web-app-title" content="測線">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="favicon.png?v=3">
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #111418; color: #eef1f4; font: 17px/1.6 system-ui, sans-serif; }
@@ -35,7 +51,7 @@
 <body>
 <main>
   <h1>測線</h1>
-  <p class="hint">線兩頭插上測試板，燈亮後正對著整塊板子拍一張。照片只在這支手機上處理，不會上傳。</p>
+  <p class="hint">線兩頭插上測試板，燈亮後正對著整塊板子拍一張。照片在這支手機上判讀，紀錄會存回家裡電腦。</p>
   <label class="main">拍照<input id="shoot" type="file" accept="image/*" capture="environment"></label>
   <label>從相簿選<input id="pick" type="file" accept="image/*"></label>
   <p id="status" role="status">載入影像元件中…（約 10MB）</p>
@@ -52,14 +68,18 @@
   </section>
   <section>
     <h2 id="histTitle" style="font-size:18px;margin-top:28px">紀錄</h2>
-    <p class="hint">每次判讀自動存在這台裝置，不會上傳。換手機或清除瀏覽資料就會消失，要留請按匯出。</p>
+    <p class="hint">每次判讀會自動存回家裡電腦（照片也會），不用手動匯出。家裡電腦沒開時先留在這台裝置，之後自動補送。</p>
+    <p id="syncState" class="hint" role="status"></p>
     <ul id="hist"></ul>
     <button id="export">匯出紀錄</button>
   </section>
+  <p class="hint" style="text-align:right">v<span id="ver">3</span></p>
 </main>
-<script src="verdict.js?v=1"></script>
-<script src="detect.js?v=1"></script>
-<script src="history.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="./config.js"></script>
+<script src="verdict.js?v=3"></script>
+<script src="detect.js?v=3"></script>
+<script src="history.js?v=3"></script>
+<script src="sync.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
