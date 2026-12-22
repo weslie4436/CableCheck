@@ -1,8 +1,8 @@
 // 在照片裡找到測試板、拉正，逐顆量藍光。需要 OpenCV.js。
-// 視窗內藍色像素數的門檻。供電與資料腳決定留或丟，照片偏暗時會被漏認，所以門檻另外訂：
-// 2026-12-21 的 34 張 USB 照片裡，真的亮最低 219，iPhone 線那種微亮最高 123。
-const MAIN = /^(A1|A12|B1|B12|A4|A9|B4|B9|A6|A7|B6|B7)$/;
-const litAt = n => MAIN.test(n) ? 170 : 300, unsureAt = n => MAIN.test(n) ? 60 : 230;
+// 只數「燈芯」像素：真的亮的燈芯是白青色（綠比紅多），被隔壁燈光暈照到的偏紫（紅比綠多）。
+// 只看夠不夠藍會把光暈當成亮，暗房裡的 2.0 線就曾被說成快線。
+// 41 張實拍、1300 多顆燈：被照到的最高 65，真的亮的最低 156。
+const LIT = 110, UNSURE = 30;
 let cv_, layout, tplKp, tplDes, orb;
 
 function loadImage(src) {
@@ -35,8 +35,8 @@ async function initDetector() {
   if (c.then) delete c.then;   // OpenCV.js 的模組本身是 thenable
   cv_ = c;
   orb = new cv_.ORB(6000);
-  layout = await (await fetch('layout.json?v=5')).json();
-  const f = features(toCanvas(await loadImage('template.jpg?v=5'), 4000));
+  layout = await (await fetch('layout.json?v=6')).json();
+  const f = features(toCanvas(await loadImage('template.jpg?v=6'), 4000));
   tplKp = f.kp; tplDes = f.des; f.rgba.delete();
 }
 
@@ -75,7 +75,7 @@ function measure(board) {
   for (const [name, [x, y]] of Object.entries(layout.leds)) {
     const d = ctx.getImageData(Math.round(x) - 17, Math.round(y) - 11, 35, 23).data;
     let n = 0;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 2] - Math.max(d[i], d[i + 1]) > 90) n++;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 2] > 150 && d[i + 1] - d[i] > 25) n++;
     scores[name] = n;
   }
   return scores;

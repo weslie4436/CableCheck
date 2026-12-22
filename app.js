@@ -15,7 +15,7 @@ ready.then(() => { if (!state) $('status').textContent = ''; },
 function show(v) {          // v 為 null 表示回到「還沒拍」
   document.body.className = v ? 'show ' + v.level : '';
   $('word').textContent = v ? v.word : '';
-  $('word').classList.toggle('long', !!v && v.word.length > 1);
+  $('word').className = !v || v.word.length < 2 ? '' : v.word.length === 2 ? 'two' : 'long';
   $('line').textContent = v ? v.line : '';
   $('shootText').textContent = !v ? '拍照' : v.level === 'none' ? '再拍一次' : '拍下一條';
 }
@@ -35,8 +35,8 @@ async function handle(file) {
     const names = Object.keys(r.scores);
     state = {
       ...r,
-      lit: new Set(names.filter(n => r.scores[n] >= litAt(n))),
-      unsure: new Set(names.filter(n => r.scores[n] >= unsureAt(n) && r.scores[n] < litAt(n)))
+      lit: new Set(names.filter(n => r.scores[n] >= LIT)),
+      unsure: new Set(names.filter(n => r.scores[n] >= UNSURE && r.scores[n] < LIT))
     };
     state.rec = {
       id: Date.now(), note: '',

@@ -20,7 +20,7 @@
     if (dp !== dn) return TOSS(BROKEN);
     if (!dp) return TOSS('只能充電，不能傳資料。');
     const fast = [['A2','A3','B10','B11'], ['A10','A11','B2','B3']].some(g => g.every(n => lit.has(n)));
-    return KEEP(fast ? '好線，傳資料很快。' : '充電、傳資料都可以。');
+    return fast ? { level: 'good', word: '必留', line: '好線。\n能充電，傳資料特別快。' } : KEEP('普通線。\n能充電，能傳資料。');
   }
 
   function network(net) {

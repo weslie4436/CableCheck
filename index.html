@@ -3,7 +3,7 @@
 <head>
 <script>
 // 版本自我檢查：主畫面捷徑會留著舊的 index.html，這段要內嵌、不能放進會被快取的 js
-var APP_V = 5;
+var APP_V = 6;
 (function () {
   function check() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -22,8 +22,8 @@ var APP_V = 5;
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>測線</title>
 <meta name="apple-mobile-web-app-title" content="測線">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-<link rel="icon" type="image/png" href="favicon.png?v=5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
+<link rel="icon" type="image/png" href="favicon.png?v=6">
 <style>
   :root { color-scheme: light; --bg: #fff; --fg: #111; }
   body.good { --bg: #0b7a3b; --fg: #fff; } body.bad { --bg: #c62828; --fg: #fff; }
@@ -37,6 +37,7 @@ var APP_V = 5;
   ol { width: fit-content; margin: 0 auto; padding: 0; list-style: none; font-size: 26px; line-height: 1.8; text-align: left; }
   body.show #ask { display: none; } body:not(.show) #answer { display: none; }
   #word { font-size: min(62vw, 340px); font-weight: 800; line-height: 1.05; }
+  #word.two { font-size: min(44vw, 250px); }
   #word.long { font-size: min(21vw, 110px); }
   #line { font-size: 30px; line-height: 1.45; font-weight: 600; white-space: pre-line; margin: 12px 0 0; }
   #status { min-height: 1.5em; margin: 16px 0; text-align: center; font-size: 26px; font-weight: 600; }
@@ -82,14 +83,14 @@ var APP_V = 5;
     <p id="syncState" class="hint" role="status"></p>
     <ul id="hist"></ul>
     <button id="export">匯出紀錄</button>
-    <p class="hint">v<span id="ver">5</span></p>
+    <p class="hint">v<span id="ver">6</span></p>
   </div>
 </details>
 <script src="./config.js?v=1797822605"></script>
-<script src="verdict.js?v=5"></script>
-<script src="detect.js?v=5"></script>
-<script src="history.js?v=5"></script>
-<script src="sync.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="verdict.js?v=6"></script>
+<script src="detect.js?v=6"></script>
+<script src="history.js?v=6"></script>
+<script src="sync.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
