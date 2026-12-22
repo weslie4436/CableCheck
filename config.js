@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://download-audio-uncertainty-pike.trycloudflare.com";
+window.VAULT_ORIGIN = "https://whether-searches-fwd-tool.trycloudflare.com";
