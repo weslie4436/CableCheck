@@ -1,1 +1,1 @@
-window.VAULT_ORIGIN = "https://whether-searches-fwd-tool.trycloudflare.com";
+window.VAULT_ORIGIN = "https://suit-hong-membership-interact.trycloudflare.com";
