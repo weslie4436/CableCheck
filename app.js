@@ -9,26 +9,35 @@ const ready = new Promise((ok, no) => {
   s.onerror = () => no(new Error('影像元件下載失敗，檢查網路後重新整理'));
   document.head.appendChild(s);
 });
-ready.then(() => { if (!state) $('status').textContent = '準備好了'; },
+ready.then(() => { if (!state) $('status').textContent = ''; },
            e => { $('status').textContent = e.message; });
+
+function show(v) {          // v 為 null 表示回到「還沒拍」
+  document.body.className = v ? 'show ' + v.level : '';
+  $('word').textContent = v ? v.word : '';
+  $('word').classList.toggle('long', !!v && v.word.length > 1);
+  $('line').textContent = v ? v.line : '';
+  $('shootText').textContent = !v ? '拍照' : v.level === 'none' ? '再拍一次' : '拍下一條';
+}
 
 async function handle(file) {
   if (!file) return;
-  $('result').hidden = true;
-  $('status').textContent = '判讀中…（第一次要等影像元件下載）';
+  state = null; $('mine').hidden = true;
+  show(null); $('status').textContent = '看一下…';
   const url = URL.createObjectURL(file);
   try {
     await ready;
     const img = await loadImage(url);
-    await new Promise(r => setTimeout(r, 30));   // 讓「判讀中」先畫出來
+    await new Promise(r => setTimeout(r, 30));   // 讓「看一下」先畫出來
     const r = detect(img);
-    if (!r) { $('status').textContent = '照片裡認不出測試板。正對著板子拍、整塊入鏡、避免反光。'; return; }
+    $('status').textContent = '';
+    if (!r) { show({ level: 'none', word: '看不清楚', line: '整塊板子都要拍進去，\n再拍一次。' }); return; }
+    const names = Object.keys(r.scores);
     state = {
       ...r,
-      lit: new Set(Object.keys(r.scores).filter(n => r.scores[n] >= LIT)),
-      unsure: new Set(Object.keys(r.scores).filter(n => r.scores[n] >= UNSURE && r.scores[n] < LIT))
+      lit: new Set(names.filter(n => r.scores[n] >= litAt(n))),
+      unsure: new Set(names.filter(n => r.scores[n] >= unsureAt(n) && r.scores[n] < litAt(n)))
     };
-    $('status').textContent = '';
     state.rec = {
       id: Date.now(), note: '',
       photo: Hist.jpeg(toCanvas(img, 1600), 1600, 0.85),   // 原照片，之後重跑判讀用
@@ -37,33 +46,24 @@ async function handle(file) {
     };
     $('note').value = '';
     render();
+    scrollTo(0, 0);
   } catch (e) {
-    $('status').textContent = '判讀失敗：' + e.message;
+    show(null); $('status').textContent = '沒有成功，再拍一次。（' + e.message + '）';
   } finally { URL.revokeObjectURL(url); }
 }
 
 async function save(v) {
   const r = state.rec, now = [...state.lit].sort();
   r.final = now; r.edited = r.auto.join() !== now.join();
-  r.level = v.level; r.grade = v.grade; r.title = v.grade + '｜' + v.title; r.note = $('note').value;
+  r.level = v.level; r.title = v.word + '｜' + v.line.replace(/\n/g, ''); r.note = $('note').value;
   r.ua = navigator.userAgent; r.rev = (r.rev || 0) + 1;
-  try { await Hist.put(r); showHistory(); Sync.soon(); } catch (e) { $('status').textContent = '紀錄存不進去：' + e.message; }
+  try { await Hist.put(r); showHistory(); Sync.soon(); } catch (e) { $('syncState').textContent = '紀錄存不進去：' + e.message; }
 }
 
 function render() {
-  const v = judge(state.lit, state.unsure);
-  save(v);
-  $('result').hidden = false;
-  $('card').className = 'card g' + v.grade.replace('+', 'p').replace('?', 'Q');
-  $('grade').textContent = v.grade;
-  $('tag').textContent = v.tag;
-  $('title').textContent = v.title;
-  $('bullets').replaceChildren(...v.bullets.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
-  $('rows').replaceChildren(...v.rows.flatMap(([k, val]) => {
-    const a = document.createElement('dt'), b = document.createElement('dd');
-    a.textContent = k; b.textContent = val; return [a, b];
-  }));
-  $('unsure').hidden = !state.unsure.size;
+  const v = judge(state.lit);
+  save(v); show(v);
+  $('mine').hidden = false;
   const c = $('board'), x = c.getContext('2d');
   c.width = state.board.width; c.height = state.board.height;
   x.drawImage(state.board, 0, 0);
@@ -92,18 +92,19 @@ $('board').addEventListener('click', e => {
 for (const id of ['shoot', 'pick'])
   $(id).addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
 
-$('note').addEventListener('change', () => state && save(judge(state.lit, state.unsure)));
+$('note').addEventListener('change', () => state && save(judge(state.lit)));
 
 const fmt = id => new Date(id).toLocaleString('zh-TW', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 async function showHistory() {
   const all = await Hist.all();
   $('histTitle').textContent = `紀錄（${all.length} 筆）`;
   $('hist').replaceChildren(...all.map(r => {
-    const li = document.createElement('li'), im = document.createElement('img'), t = document.createElement('div'), b = document.createElement('button');
-    im.src = r.board; li.className = r.level;
-    t.textContent = `${fmt(r.id)}　${r.title}${r.edited ? '（手動改過）' : ''}${r.note ? '　' + r.note : ''}`;
+    const v = judge(new Set(r.final));          // 用現在的規則重算，舊紀錄才不會留著錯的結論
+    const li = document.createElement('li'), im = document.createElement('img'), w = document.createElement('b'), t = document.createElement('div'), b = document.createElement('button');
+    im.src = r.board; im.alt = ''; li.className = v.level; w.textContent = v.word;
+    t.textContent = `${fmt(r.id)}${r.note ? '　' + r.note : ''}`;
     b.textContent = '刪'; b.onclick = async () => { await Hist.del(r.id); showHistory(); };
-    li.append(im, t, b); return li;
+    li.append(w, im, t, b); return li;
   }));
 }
 $('export').addEventListener('click', async () => {

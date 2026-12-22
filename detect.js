@@ -1,5 +1,8 @@
 // 在照片裡找到測試板、拉正，逐顆量藍光。需要 OpenCV.js。
-const LIT = 300, UNSURE = 230;   // 視窗內藍色像素數的門檻
+// 視窗內藍色像素數的門檻。供電與資料腳決定留或丟，照片偏暗時會被漏認，所以門檻另外訂：
+// 2026-12-21 的 34 張 USB 照片裡，真的亮最低 219，iPhone 線那種微亮最高 123。
+const MAIN = /^(A1|A12|B1|B12|A4|A9|B4|B9|A6|A7|B6|B7)$/;
+const litAt = n => MAIN.test(n) ? 170 : 300, unsureAt = n => MAIN.test(n) ? 60 : 230;
 let cv_, layout, tplKp, tplDes, orb;
 
 function loadImage(src) {
@@ -32,8 +35,8 @@ async function initDetector() {
   if (c.then) delete c.then;   // OpenCV.js 的模組本身是 thenable
   cv_ = c;
   orb = new cv_.ORB(6000);
-  layout = await (await fetch('layout.json?v=4')).json();
-  const f = features(toCanvas(await loadImage('template.jpg?v=4'), 4000));
+  layout = await (await fetch('layout.json?v=5')).json();
+  const f = features(toCanvas(await loadImage('template.jpg?v=5'), 4000));
   tplKp = f.kp; tplDes = f.des; f.rgba.delete();
 }
 
